@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DEOKWON KANG</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f6f8fc;
+      color: #14243e;
+      font-family: system-ui, "Malgun Gothic", sans-serif;
+      word-break: keep-all;
+    }
+    main { width: min(1040px, 89%); margin: auto; padding: 44px 0 80px; }
+    h1 { margin: 0; font-size: clamp(2rem, 7vw, 4.8rem); letter-spacing: -.055em; line-height: 1.1; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: .92rem;
+      letter-spacing: .1em;
+      padding-bottom: 24px;
+      margin-bottom: clamp(44px, 8vw, 86px);
+      border-bottom: 1px solid #dbe1ec;
+    }
+    .logo {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: #225bd5;
+      color: white;
+      letter-spacing: -.05em;
+      font-size: 1.1rem;
+    }
+    .separator { position: absolute; clip-path: inset(50%); }
+    #apps { display: grid; gap: 26px; margin-top: clamp(30px, 5vw, 52px); }
+    .card {
+      display: grid;
+      grid-template-columns: 44% 1fr;
+      background: white;
+      border: 1px solid #dfe6f1;
+      border-radius: 26px;
+      overflow: hidden;
+      color: inherit;
+      text-decoration: none;
+      box-shadow: 0 12px 36px #243e700a;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .card:hover, .card:focus-visible {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 38px #243e701a;
+    }
+    .card:focus-visible { outline: 3px solid #225bd5; outline-offset: 4px; }
+    .art { position: relative; display: grid; place-items: center; background: #dcecff; color: #225bd5; font-size: 4rem; font-weight: bold; }
+    .art svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    .info { align-self: center; padding: clamp(28px, 5vw, 56px); }
+    .category { color: #245ac6; font-size: .79rem; letter-spacing: .14em; font-weight: 700; }
+    h2 { margin: 14px 0 10px; font-size: clamp(1.45rem, 3vw, 2rem); letter-spacing: -.045em; }
+    p { margin: 0; color: #52637c; line-height: 1.75; }
+    .open { display: inline-flex; align-items: center; gap: 14px; margin-top: 32px; color: #2058c7; font-weight: 700; }
+    .open::after { content: "→"; font-size: 1.4rem; }
+    @media (max-width: 720px) {
+      main { padding-top: 24px; }
+      .card { grid-template-columns: 1fr; border-radius: 20px; }
+      .art { aspect-ratio: 2 / 1; overflow: hidden; }
+      .art svg { min-height: 0; }
+      .info { padding: 26px 22px; }
+      .open { margin-top: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .card { transition: none; }
+      .card:hover, .card:focus-visible { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1><span class="brand"><span class="logo" aria-hidden="true">DK</span>DEOKWON KANG PE</span><span class="separator"> - </span>DK Homepage</h1>
+    <section id="apps" aria-label="애플리케이션 목록"></section>
+  </main>
+
+  <template id="card">
+    <a class="card">
+      <div class="art" aria-hidden="true"></div>
+      <div class="info">
+        <span class="category"></span>
+        <h2></h2>
+        <p></p>
+        <span class="open">앱 열기</span>
+      </div>
+    </a>
+  </template>
+
+  <template id="weather-art">
+    <svg viewBox="0 0 480 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x2="0" y2="1">
+          <stop stop-color="#82bbff"/>
+          <stop offset="1" stop-color="#e7f5ff"/>
+        </linearGradient>
+        <linearGradient id="sun" x2="0" y2="1">
+          <stop stop-color="#ffeb89"/>
+          <stop offset="1" stop-color="#ffaf49"/>
+        </linearGradient>
+      </defs>
+      <rect width="480" height="340" fill="url(#sky)"/>
+      <circle cx="284" cy="122" r="90" fill="#fff" opacity=".13"/>
+      <circle cx="284" cy="122" r="69" fill="url(#sun)"/>
+      <path fill="#fff" opacity=".55" d="M-20 129 Q-10 102 23 101 Q55 44 101 104 Q130 103 146 129Z"/>
+      <path fill="#fff" d="M155 200a35 35 0 0 1 0-70 58 58 0 0 1 112 7 32 32 0 1 1 8 63Z"/>
+      <path fill="#81b5f5" d="M0 245 Q94 178 210 244 T480 201V340H0Z"/>
+      <path fill="#508ce6" d="M0 312 Q151 275 254 244 T480 226V340H0Z"/>
+      <path fill="#2b64ca" d="M0 241 Q87 227 214 282 T480 306V340H0Z"/>
+    </svg>
+  </template>
+
+  <script>
+    // 앱을 추가할 때 아래 객체를 복사해 배열 끝에 넣으세요.
+    // art를 생략하면 앱 이름의 첫 글자가 표시됩니다.
+    const applications = [
+      {
+        title: '일주일 날씨 예보',
+        category: 'WEATHER',
+        description: '국내 18개 도시 중 한 곳을 선택해 오늘부터 7일간의 날씨와 최고·최저 기온, 강수확률을 확인하세요.',
+        url: 'https://deokwonkang.github.io/weather_example/weather.html',
+        art: 'weather-art'
+      }
+    ];
+
+    const list = document.getElementById('apps');
+    const template = document.getElementById('card');
+    for (const app of applications) {
+      const card = template.content.firstElementChild.cloneNode(true);
+      card.href = app.url;
+      card.querySelector('h2').textContent = app.title;
+      card.querySelector('.category').textContent = app.category;
+      card.querySelector('p').textContent = app.description;
+      const art = card.querySelector('.art');
+      const illustration = app.art && document.getElementById(app.art);
+      if (illustration) {
+        art.append(illustration.content.cloneNode(true));
+      } else {
+        art.textContent = Array.from(app.title)[0];
+      }
+      list.append(card);
+    }
+  </script>
+</body>
+</html>
