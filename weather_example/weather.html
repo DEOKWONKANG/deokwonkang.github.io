@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simple Weather Forecast by DEOKWONKANG.</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(165deg, #e1f1ff, #f5f8fc 65%);
+      color: #192f4b;
+      font-family: system-ui, "Malgun Gothic", sans-serif;
+    }
+    main { width: min(1160px, 92%); margin: auto; padding: clamp(32px, 9vh, 100px) 0; }
+    h1 { margin: 0; font-size: clamp(26px, 4vw, 40px); letter-spacing: -.045em; }
+    p { margin: 10px 0 28px; color: #526881; font-size: 15px; }
+    .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; }
+    article {
+      padding: 24px 16px 18px;
+      text-align: center;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 6px 24px #213f6810;
+    }
+    h2 { margin: 0 0 4px; font-size: 18px; }
+    .sat, .low { color: #2463b8; }
+    .sun, .high { color: #c34133; }
+    time, dt { color: #586b82; font-size: 14px; }
+    .weather { font-weight: 600; }
+    .icon { display: block; font-size: 46px; line-height: 1.4; margin: 22px 0 8px; }
+    dl { border-top: 1px solid #e5edf5; margin: 22px 0 0; padding-top: 10px; }
+    dl div { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; }
+    dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+    @media (max-width: 1050px) {
+      .week { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .week { grid-template-columns: 1fr; gap: 10px; }
+      article { display: grid; grid-template-columns: 1fr 1fr 1.3fr; align-items: center; padding: 14px 10px; border-radius: 15px; }
+      h2 { font-size: 16px; }
+      .weather { font-size: 14px; }
+      .icon { margin: 0 0 3px; font-size: 30px; }
+      dl { margin: 0; padding: 0 0 0 10px; border: 0; border-left: 1px solid #e5edf5; }
+    }
+    .controls { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:22px; }
+    select, button { font:inherit; border-radius:10px; padding:10px 16px; border:1px solid #bdcee1; background:white; color:inherit; }
+    button { background:#245795; color:white; cursor:pointer; border-color:transparent; }
+    :disabled { opacity:.65; cursor:wait; }
+    .error { color:#a62822; }
+    footer { margin-top:22px; font-size:14px; color:#526881; line-height:1.8; }
+    a { color:#245795; }
+    @media (min-width:641px) { .weather { min-height:98px; } article { padding-inline:12px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Simple Weather Forecast by DEOKWONKANG.</h1>
+    <div class="controls">
+      <label for="city">지역</label>
+      <select id="city">
+        <option value="37.5665,126.978" selected>서울</option>
+        <option value="37.4563,126.7052">인천</option>
+        <option value="37.2636,127.0286">수원</option>
+        <option value="37.8813,127.7298">춘천</option>
+        <option value="37.7519,128.8761">강릉</option>
+        <option value="36.6424,127.489">청주</option>
+        <option value="36.4801,127.289">세종</option>
+        <option value="36.3504,127.3845">대전</option>
+        <option value="36.8151,127.1139">천안</option>
+        <option value="35.8242,127.148">전주</option>
+        <option value="35.1595,126.8526">광주</option>
+        <option value="34.8118,126.3922">목포</option>
+        <option value="36.019,129.3435">포항</option>
+        <option value="35.8714,128.6014">대구</option>
+        <option value="35.5384,129.3114">울산</option>
+        <option value="35.228,128.6811">창원</option>
+        <option value="35.1796,129.0756">부산</option>
+        <option value="33.4996,126.5312">제주</option>
+      </select>
+      <button id="refresh" type="button">새로고침</button>
+    </div>
+    <p id="status" role="status"></p>
+    <section id="week" class="week" aria-label="오늘부터 7일간의 예보"></section>
+    <footer>
+      강수확률은 하루 중 가장 높은 시간별 강수확률입니다.<br>
+      날씨 자료 제공 <a href="https://open-meteo.com/">Open-Meteo</a>
+      (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) · 날씨 코드를 한글과 아이콘으로 변환했습니다.
+    </footer>
+  </main>
+  <script>
+    const city = document.getElementById('city');
+    const refresh = document.getElementById('refresh');
+    const statusLine = document.getElementById('status');
+    const week = document.getElementById('week');
+    const fields = ['weather_code', 'temperature_2m_max', 'temperature_2m_min', 'precipitation_probability_max'];
+
+    // Open-Meteo의 WMO 날씨 코드를 비슷한 현상끼리 묶어 표시한다.
+    const conditions = [
+      [[0], '☀️', '맑음'], [[1], '🌤️', '대체로 맑음'],
+      [[2], '⛅', '구름 조금'], [[3], '☁️', '흐림'],
+      [[45,48], '🌫️', '안개'], [[51,53,55], '🌦️', '이슬비'],
+      [[56,57], '🌧️', '어는 이슬비'], [[61,63,65], '🌧️', '비'],
+      [[66,67], '🌧️', '어는 비'], [[71,73,75,77], '❄️', '눈'],
+      [[80,81,82], '🌦️', '소나기'], [[85,86], '🌨️', '소낙눈'],
+      [[95], '⛈️', '뇌우'], [[96,99], '⛈️', '뇌우·우박']
+    ];
+
+    function renderForecast(data) {
+      for (const key of ['time', ...fields]) {
+        if (!Array.isArray(data?.[key]) || data[key].length !== 7) {
+          throw new Error('Incomplete forecast');
+        }
+      }
+      const cards = data.time.map((date, i) => {
+        // 날짜 문자열의 요일이 브라우저 시간대에 따라 달라지지 않도록 한다.
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('Invalid date');
+        const day = new Date(date + 'T00:00:00Z');
+        const weekday = day.getUTCDay();
+        if (day.toISOString().slice(0, 10) !== date) throw new Error('Invalid date');
+        const [code, high, low, rain] = fields.map(key => data[key][i]);
+        const [, icon, description] = conditions.find(([codes]) => codes.includes(code))
+          ?? [[], '❔', '정보 없음'];
+        const temperature = value => Number.isFinite(value) ? value + '°C' : '—';
+        return `<article>
+          <header>
+            <h2 class="${weekday === 6 ? 'sat' : weekday === 0 ? 'sun' : ''}">${'일월화수목금토'[weekday]}요일</h2>
+            <time datetime="${date}">${day.getUTCMonth()+1}월 ${day.getUTCDate()}일</time>
+          </header>
+          <div class="weather"><span class="icon" aria-hidden="true">${icon}</span>${description}</div>
+          <dl>
+            <div><dt>최고</dt><dd class="high">${temperature(high)}</dd></div>
+            <div><dt>최저</dt><dd class="low">${temperature(low)}</dd></div>
+            <div><dt>강수확률</dt><dd>${Number.isFinite(rain) ? rain + '%' : '—'}</dd></div>
+          </dl>
+        </article>`;
+      });
+      week.innerHTML = cards.join('');
+    }
+
+    async function loadForecast() {
+      const [latitude, longitude] = city.value.split(',');
+      const name = city.selectedOptions[0].text;
+      const query = new URLSearchParams({
+        latitude, longitude, daily: fields.join(','), timezone: 'auto',
+        forecast_days: '7', temperature_unit: 'celsius'
+      });
+      city.disabled = refresh.disabled = true;
+      week.replaceChildren();
+      statusLine.className = '';
+      statusLine.textContent = name + ' 예보를 불러오는 중입니다…';
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      try {
+        const response = await fetch('https://api.open-meteo.com/v1/forecast?' + query, {
+          signal: controller.signal, cache: 'no-store'
+        });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const { daily } = await response.json();
+        renderForecast(daily);
+        statusLine.textContent = `${name} · ${daily.time[0]} ~ ${daily.time[6]} (한국 시간)`;
+      } catch (error) {
+        statusLine.className = 'error';
+        statusLine.textContent = (error.name === 'AbortError' ? '응답 시간이 초과되었습니다.' :
+          name + ' 예보를 불러오지 못했습니다.') + ' 잠시 후 새로고침을 눌러 주세요.';
+      } finally {
+        clearTimeout(timeout);
+        city.disabled = refresh.disabled = false;
+      }
+    }
+
+    city.addEventListener('change', loadForecast);
+    refresh.addEventListener('click', loadForecast);
+    loadForecast();
+  </script>
+</body>
+</html>
