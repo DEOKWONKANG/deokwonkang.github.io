@@ -13,7 +13,7 @@
       font-family: system-ui, "Malgun Gothic", sans-serif;
       word-break: keep-all;
     }
-    main { width: min(1040px, 89%); margin: auto; padding: 44px 0 80px; }
+    main { width: min(1040px, 89%); margin: auto; padding: 14px 0 80px; }
     h1 { margin: 0; font-size: clamp(2rem, 7vw, 4.8rem); letter-spacing: -.055em; line-height: 1.1; }
     .brand {
       display: flex;
@@ -21,7 +21,9 @@
       gap: 14px;
       font-size: .92rem;
       letter-spacing: .1em;
-      padding-bottom: 24px;
+      padding-bottom: 8px;
+      font-weight: 700;
+      flex-wrap: wrap;
       margin-bottom: clamp(44px, 8vw, 86px);
       border-bottom: 1px solid #dbe1ec;
     }
@@ -36,21 +38,24 @@
       letter-spacing: -.05em;
       font-size: 1.1rem;
     }
-    .separator { position: absolute; clip-path: inset(50%); }
-    .business { margin-top: clamp(30px, 5vw, 52px); }
-    .business h2 { margin: 0 0 18px; }
-    .business-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .business-grid {
+      margin-left: auto;
+      display: grid;
+      width: min(100%, 326px);
+      grid-template-columns: 15fr 16fr;
+      gap: 16px;
+    }
     .business-grid a {
       display: block;
-      padding: 12px;
+      padding: 2px;
       background: white;
       border: 1px solid #dfe6f1;
-      border-radius: 20px;
+      border-radius: 8px;
       cursor: zoom-in;
       box-shadow: 0 12px 36px #243e700a;
       transition: transform .2s, box-shadow .2s;
     }
-    .business-grid img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; }
+    .business-grid img { display: block; width: 100%; height: 62px; object-fit: contain; }
     .business-grid a:hover { transform: translateY(-4px); box-shadow: 0 16px 38px #243e701a; }
     .business-grid a:focus-visible { outline: 3px solid #225bd5; outline-offset: 4px; }
     #preview { padding: 0; border: 0; border-radius: 14px; }
@@ -84,14 +89,36 @@
     p { margin: 0; color: #52637c; line-height: 1.75; }
     .open { display: inline-flex; align-items: center; gap: 14px; margin-top: 32px; color: #2058c7; font-weight: 700; }
     .open::after { content: "→"; font-size: 1.4rem; }
+    .weather-card { width: min(100%, 520px); min-height: 160px; border-radius: 18px; }
+    .weather-card .info { padding: 18px 22px; }
+    .weather-card h2 { margin: 5px 0; font-size: 1.25rem; }
+    .weather-card p { font-size: .85rem; line-height: 1.5; }
+    .weather-card .open { margin-top: 6px; font-size: .85rem; }
+    .world { margin-top: 52px; border-top: 1px solid #dbe1ec; padding-top: 18px; }
+    .world h2 { margin: 0 0 20px; font-size: 1.5rem; }
+    .clock-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .clock {
+      background: white;
+      border: 1px solid #dfe6f1;
+      border-radius: 20px;
+      box-shadow: 0 8px 24px #243e7008;
+      padding: 20px 12px;
+      text-align: center;
+    }
+    .seoul { margin: 0 auto 24px; max-width: 320px; background: #eaf1ff; color: #184ba9; }
+    .clock select {
+      width: 100%; max-width: 210px; padding: 8px;
+      font: inherit; font-weight: 600; color: #245ac6;
+      text-align: center; background: #f6f8fc; border: 1px solid #dfe6f1; border-radius: 10px;
+    }
+    .clock time { display: block; margin: 6px 0; font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 650; font-variant-numeric: tabular-nums; }
+    .clock small { color: #52637c; font-size: .9rem; }
     @media (max-width: 720px) {
-      .business-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-      main { padding-top: 24px; }
-      .card { grid-template-columns: 1fr; border-radius: 20px; }
-      .art { aspect-ratio: 2 / 1; overflow: hidden; }
-      .art svg { min-height: 0; }
-      .info { padding: 26px 22px; }
-      .open { margin-top: 18px; }
+      .business-grid { margin: auto; }
+      .clock-grid { grid-template-columns: 1fr; gap: 14px; }
+      .seoul { max-width: none; margin-bottom: 14px; }
+      .weather-card { grid-template-columns: 34% 1fr; }
+      .weather-card .info { padding: 14px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .business-grid a, .business-grid a:hover { transition: none; transform: none; }
@@ -102,23 +129,31 @@
 </head>
 <body>
   <main>
-    <h1><span class="brand"><span class="logo" aria-hidden="true">DK</span>DEOKWON KANG PE</span><span class="separator"> - </span>DK Homepage</h1>
-    <section class="business" aria-labelledby="business-title">
-      <h2 id="business-title">Business Cards</h2>
+    <header class="brand">
+      <span class="logo" aria-hidden="true">DK</span>DEOKWON KANG PE
       <div class="business-grid">
-        <a href="./img/kdeokwon_hni.png" aria-label="HNI 명함 확대">
-          <img src="./img/kdeokwon_hni.png" alt="DEOKWON KANG HNI 명함">
+        <a href="./img/kdeokwon_hni.png" aria-label="HUMAX 명함 확대">
+          <img src="./img/kdeokwon_hni.png" alt="DEOKWON KANG HUMAX 명함">
         </a>
-        <a href="./img/kdeokwon_ys.png" aria-label="YS 명함 확대">
-          <img src="./img/kdeokwon_ys.png" alt="DEOKWON KANG YS 명함">
+        <a href="./img/kdeokwon_ys.png" aria-label="유성산업 명함 확대">
+          <img src="./img/kdeokwon_ys.png" alt="DEOKWON KANG 유성산업 명함">
         </a>
       </div>
-    </section>
+    </header>
+    <h1>YS Engineering</h1>
     <dialog id="preview" aria-label="명함 확대 보기">
       <form method="dialog"><button type="submit">닫기 ×</button></form>
       <img alt="">
     </dialog>
     <section id="apps" aria-label="애플리케이션 목록"></section>
+    <section class="world" aria-labelledby="world-title">
+      <h2 id="world-title">세계시간</h2>
+      <div class="clock seoul">
+        <strong>대한민국 · 서울</strong>
+        <time></time><small></small>
+      </div>
+      <div class="clock-grid"></div>
+    </section>
   </main>
 
   <template id="card">
@@ -163,7 +198,7 @@
       {
         title: '일주일 날씨 예보',
         category: 'WEATHER',
-        description: '국내 20개 도시 중 한 곳을 선택해 오늘부터 7일간의 날씨와 최고·최저 기온, 강수확률을 확인하세요.',
+        description: '국내 20개 도시의 기온과 강수확률',
         url: './weather.html',
         art: 'weather-art'
       }
@@ -174,6 +209,7 @@
     for (const app of applications) {
       const card = template.content.firstElementChild.cloneNode(true);
       card.href = app.url;
+      if (app.art === 'weather-art') card.classList.add('weather-card');
       card.querySelector('h2').textContent = app.title;
       card.querySelector('.category').textContent = app.category;
       card.querySelector('p').textContent = app.description;
@@ -202,6 +238,63 @@
     preview.addEventListener('click', event => {
       if (event.target === preview) preview.close();
     });
+  </script>
+  <script>
+    const cities = {
+      'Asia/Tokyo': '일본 · 도쿄', 'Asia/Shanghai': '중국 · 상하이',
+      'Asia/Taipei': '대만 · 타이베이', 'Asia/Singapore': '싱가포르',
+      'Asia/Bangkok': '태국 · 방콕', 'Asia/Ho_Chi_Minh': '베트남 · 호찌민',
+      'Asia/Jakarta': '인도네시아 · 자카르타', 'Asia/Manila': '필리핀 · 마닐라',
+      'Asia/Kolkata': '인도 · 뉴델리', 'Asia/Dubai': 'UAE · 두바이',
+      'Europe/London': '영국 · 런던', 'Europe/Paris': '프랑스 · 파리',
+      'Europe/Berlin': '독일 · 베를린', 'Europe/Rome': '이탈리아 · 로마',
+      'Europe/Madrid': '스페인 · 마드리드', 'Europe/Moscow': '러시아 · 모스크바',
+      'America/New_York': '미국 · 뉴욕', 'America/Chicago': '미국 · 시카고',
+      'America/Los_Angeles': '미국 · 로스앤젤레스', 'America/Toronto': '캐나다 · 토론토',
+      'America/Vancouver': '캐나다 · 밴쿠버', 'America/Sao_Paulo': '브라질 · 상파울루',
+      'Australia/Sydney': '호주 · 시드니', 'Pacific/Auckland': '뉴질랜드 · 오클랜드',
+      'Africa/Cairo': '이집트 · 카이로', 'Africa/Johannesburg': '남아공 · 요하네스버그'
+    };
+
+    function clockRenderer(element, timeZone) {
+      const time = element.querySelector('time');
+      const date = element.querySelector('small');
+      const localTime = new Intl.DateTimeFormat('ko-KR', {
+        timeZone, hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+      const localDate = new Intl.DateTimeFormat('ko-KR', {
+        timeZone, month: 'long', day: 'numeric', weekday: 'short'
+      });
+      return now => {
+        time.textContent = localTime.format(now);
+        date.textContent = localDate.format(now);
+      };
+    }
+
+    const clocks = [clockRenderer(document.querySelector('.seoul'), 'Asia/Seoul')];
+    const defaults = ['America/New_York', 'Europe/London', 'Asia/Tokyo'];
+    defaults.forEach((zone, index) => {
+      const clock = document.createElement('div');
+      clock.className = 'clock';
+      clock.innerHTML = '<select></select><time></time><small></small>';
+      const select = clock.querySelector('select');
+      select.setAttribute('aria-label', `세계시계 ${index + 1} 국가 및 도시 선택`);
+      for (const [id, label] of Object.entries(cities)) select.add(new Option(label, id));
+      select.value = zone;
+      document.querySelector('.clock-grid').append(clock);
+      clocks.push(clockRenderer(clock, zone));
+      select.addEventListener('change', () => {
+        clocks[index + 1] = clockRenderer(clock, select.value);
+        updateClocks();
+      });
+    });
+
+    function updateClocks() {
+      const now = new Date();
+      clocks.forEach(render => render(now));
+    }
+    updateClocks();
+    setInterval(updateClocks, 1000);
   </script>
 </body>
 </html>
