@@ -94,8 +94,8 @@
     .weather-card h2 { margin: 5px 0; font-size: 1.25rem; }
     .weather-card p { font-size: .85rem; line-height: 1.5; }
     .weather-card .open { margin-top: 6px; font-size: .85rem; }
-    .world { margin-top: 52px; border-top: 1px solid #dbe1ec; padding-top: 18px; }
-    .world h2 { margin: 0 0 20px; font-size: 1.5rem; }
+    .calculator, .world { margin-top: 52px; border-top: 1px solid #dbe1ec; padding-top: 18px; }
+    .calculator h2, .world h2 { margin: 0 0 20px; font-size: 1.5rem; }
     .clock-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
     .clock {
       background: white;
@@ -125,6 +125,35 @@
       .card { transition: none; }
       .card:hover, .card:focus-visible { transform: none; }
     }
+    #calc {
+      width: min(700px, 100%); padding: 14px; border-radius: 20px;
+      background: white; border: 1px solid #dfe6f1; box-shadow: 0 8px 24px #243e7008;
+    }
+    .readout { display: flex; gap: 8px; padding: 5px; background: #f1f6ff; border-radius: 12px; }
+    #formula {
+      flex: 1; min-width: 0; border: none; background: transparent; color: inherit;
+      text-align: right; font: 600 1.35rem system-ui; padding: 0 8px;
+    }
+    #calc button {
+      cursor: pointer; min-height: 36px; font: 600 1rem system-ui;
+      color: #14243e; background: #f5f7fb; border: none; border-radius: 9px;
+    }
+    #calc #angle { background: white; color: #245ac6; padding: 0 12px; font-size: .85rem; }
+    .keys { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 10px; }
+    #calc .function, #calc .operator { color: #2058c7; background: #eaf1ff; }
+    #calc .clear { color: #ac3645; background: #fff0f2; }
+    #calc .equals { color: white; background: #225bd5; }
+    #calc button:hover { filter: brightness(.94); }
+    #calc button:active { transform: translateY(1px); }
+    #calc :focus-visible { outline: 2px solid #225bd5; }
+    #calc-error { color: #ac3645; font-size: .9rem; }
+    #calc-error:not(:empty) { display: block; margin-top: 8px; }
+    @media (max-width: 680px) {
+      .keys { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      #calc button { min-height: 44px; padding: 0; }
+      #calc .function { order: -1; }
+      #calc .function:nth-child(-n+3) { grid-column: span 2; }
+    }
   </style>
 </head>
 <body>
@@ -153,6 +182,17 @@
         <time></time><small></small>
       </div>
       <div class="clock-grid"></div>
+    </section>
+    <section class="calculator" aria-labelledby="calc-title">
+      <h2 id="calc-title">공학용 계산기</h2>
+      <form id="calc">
+        <div class="readout">
+          <button id="angle" type="button" title="각도 단위 전환 (도 / 라디안)">DEG</button>
+          <input id="formula" aria-label="계산식" placeholder="0" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="keys"></div>
+        <output id="calc-error"></output>
+      </form>
     </section>
   </main>
 
@@ -295,6 +335,135 @@
     }
     updateClocks();
     setInterval(updateClocks, 1000);
+  </script>
+  <script>
+    (() => {
+      const form = document.getElementById('calc');
+      const input = document.getElementById('formula');
+      const angle = document.getElementById('angle');
+      const error = document.getElementById('calc-error');
+      const rows = [
+        ['sin','cos','tan','7','8','9','÷','AC'],
+        ['log','ln','√','4','5','6','×','⌫'],
+        ['π','e','x²','1','2','3','−','('],
+        ['xʸ','1/x','exp','0','.','=','+',')']
+      ];
+      const inserts = {sin:'sin(', cos:'cos(', tan:'tan(', log:'log(', ln:'ln(',
+        '√':'√(', 'x²':'^2', 'xʸ':'^', '1/x':'^(-1)', exp:'exp('};
+      let finished = false;
+
+      // Parse only calculator operations. Powers associate from right to left.
+      function calculate(source) {
+        const expr = source.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').trim();
+        const tokens = expr.match(/(?:\d+\.?\d*|\.\d+)(?:[Ee][+-]?\d+)?|[a-z]+|[^\s]/g) || [];
+        let i = 0;
+        const take = token => tokens[i] === token && ++i;
+        function checked(value) {
+          if (!Number.isFinite(value)) throw new Error('계산 범위와 함수의 입력값을 확인하세요.');
+          return value;
+        }
+        const radians = x => angle.textContent === 'DEG' ? x * Math.PI / 180 : x;
+        const functions = {
+          sin: x => Math.sin(radians(x)), cos: x => Math.cos(radians(x)),
+          tan: x => Math.abs(Math.cos(radians(x))) < 1e-15 ? NaN : Math.tan(radians(x)),
+          log: Math.log10, ln: Math.log, exp: Math.exp, '√': Math.sqrt, sqrt: Math.sqrt
+        };
+        function primary() {
+          const token = tokens[i++];
+          if (token === 'π' || token === 'pi') return Math.PI;
+          if (token === 'e') return Math.E;
+          if (token === '(' || Object.hasOwn(functions, token)) {
+            if (token !== '(' && !take('(')) throw new Error();
+            const value = sum();
+            if (!take(')')) throw new Error('닫는 괄호를 확인하세요.');
+            return token === '(' ? value : checked(functions[token](value));
+          }
+          if (!/^[.0-9]/.test(token)) throw new Error();
+          return checked(Number(token));
+        }
+        function power() {
+          if (take('-')) return -power();
+          if (take('+')) return power();
+          const base = primary();
+          return take('^') ? checked(base ** power()) : base;
+        }
+        function product() {
+          let value = power();
+          while (i < tokens.length) {
+            if (take('/')) {
+              const divisor = power();
+              if (!divisor) throw new Error('0으로 나눌 수 없습니다.');
+              value = checked(value / divisor);
+            } else if (take('*') || (tokens[i - 1] === ')' && /^[0-9.]/.test(tokens[i])) || /^[a-zπ√(]/.test(tokens[i])) {
+              value = checked(value * power());
+            } else break;
+          }
+          return value;
+        }
+        function sum() {
+          let value = product();
+          while (tokens[i] === '+' || tokens[i] === '-') {
+            value = checked(value + (tokens[i++] === '+' ? 1 : -1) * product());
+          }
+          return value;
+        }
+        const result = sum();
+        if (i !== tokens.length) throw new Error();
+        return String(Number(result.toPrecision(14)));
+      }
+
+      function resetStatus() {
+        finished = false;
+        error.textContent = '';
+      }
+      input.oninput = resetStatus;
+      angle.onclick = () => {
+        angle.textContent = angle.textContent === 'DEG' ? 'RAD' : 'DEG';
+        error.textContent = '';
+      };
+      form.onsubmit = event => {
+        event.preventDefault();
+        if (!input.value.trim()) return;
+        try {
+          input.value = calculate(input.value);
+          finished = true;
+          error.textContent = '';
+        } catch (err) {
+          error.textContent = err.constructor === Error && err.message || '수식을 확인하세요.';
+        }
+      };
+      function press(key) {
+        if (key === '=') return form.requestSubmit();
+        const start = input.selectionStart;
+        const end = input.selectionEnd;
+        if (key === 'AC') input.value = '';
+        else if (key === '⌫') input.setRangeText('', start === end ? Math.max(0,start-1) : start, end, 'end');
+        else {
+          if (finished && !['+','−','×','÷','x²','xʸ','1/x'].includes(key)) input.value = '';
+          if (finished && input.value.startsWith('-') && ['x²','xʸ','1/x'].includes(key)) {
+            input.value = '(' + input.value + ')';
+          }
+          input.setRangeText(inserts[key] || key, input.selectionStart, input.selectionEnd, 'end');
+        }
+        resetStatus();
+      }
+      input.onkeydown = event => {
+        if (event.key === '=' || event.key === 'Escape') {
+          event.preventDefault();
+          press(event.key === '=' ? '=' : 'AC');
+        }
+      };
+      const keys = form.querySelector('.keys');
+      for (const row of rows) row.forEach((key, column) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = key;
+        button.className = column < 3 ? 'function' : key === '=' ? 'equals' :
+          key === 'AC' ? 'clear' : column >= 6 ? 'operator' : '';
+        button.onclick = () => press(key);
+        keys.append(button);
+      });
+    })();
   </script>
 </body>
 </html>
