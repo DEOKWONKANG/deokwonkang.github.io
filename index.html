@@ -37,6 +37,27 @@
       font-size: 1.1rem;
     }
     .separator { position: absolute; clip-path: inset(50%); }
+    .business { margin-top: clamp(30px, 5vw, 52px); }
+    .business h2 { margin: 0 0 18px; }
+    .business-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .business-grid a {
+      display: block;
+      padding: 12px;
+      background: white;
+      border: 1px solid #dfe6f1;
+      border-radius: 20px;
+      cursor: zoom-in;
+      box-shadow: 0 12px 36px #243e700a;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .business-grid img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; }
+    .business-grid a:hover { transform: translateY(-4px); box-shadow: 0 16px 38px #243e701a; }
+    .business-grid a:focus-visible { outline: 3px solid #225bd5; outline-offset: 4px; }
+    #preview { padding: 0; border: 0; border-radius: 14px; }
+    #preview::backdrop { background: #101d35cc; }
+    #preview img { display: block; width: min(92vw, 1100px); max-height: 78vh; object-fit: contain; }
+    #preview form { padding: 10px 16px; text-align: right; }
+    #preview button { color: #2058c7; background: white; border: 0; font: inherit; cursor: pointer; }
     #apps { display: grid; gap: 26px; margin-top: clamp(30px, 5vw, 52px); }
     .card {
       display: grid;
@@ -64,6 +85,7 @@
     .open { display: inline-flex; align-items: center; gap: 14px; margin-top: 32px; color: #2058c7; font-weight: 700; }
     .open::after { content: "→"; font-size: 1.4rem; }
     @media (max-width: 720px) {
+      .business-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
       main { padding-top: 24px; }
       .card { grid-template-columns: 1fr; border-radius: 20px; }
       .art { aspect-ratio: 2 / 1; overflow: hidden; }
@@ -72,6 +94,7 @@
       .open { margin-top: 18px; }
     }
     @media (prefers-reduced-motion: reduce) {
+      .business-grid a, .business-grid a:hover { transition: none; transform: none; }
       .card { transition: none; }
       .card:hover, .card:focus-visible { transform: none; }
     }
@@ -80,6 +103,21 @@
 <body>
   <main>
     <h1><span class="brand"><span class="logo" aria-hidden="true">DK</span>DEOKWON KANG PE</span><span class="separator"> - </span>DK Homepage</h1>
+    <section class="business" aria-labelledby="business-title">
+      <h2 id="business-title">Business Cards</h2>
+      <div class="business-grid">
+        <a href="./img/kdeokwon_hni.png" aria-label="HNI 명함 확대">
+          <img src="./img/kdeokwon_hni.png" alt="DEOKWON KANG HNI 명함">
+        </a>
+        <a href="./img/kdeokwon_ys.png" aria-label="YS 명함 확대">
+          <img src="./img/kdeokwon_ys.png" alt="DEOKWON KANG YS 명함">
+        </a>
+      </div>
+    </section>
+    <dialog id="preview" aria-label="명함 확대 보기">
+      <form method="dialog"><button type="submit">닫기 ×</button></form>
+      <img alt="">
+    </dialog>
     <section id="apps" aria-label="애플리케이션 목록"></section>
   </main>
 
@@ -148,6 +186,22 @@
       }
       list.append(card);
     }
+  </script>
+  <script>
+    const preview = document.getElementById('preview');
+    const previewImage = preview.querySelector('img');
+    for (const link of document.querySelectorAll('.business-grid a')) {
+      link.addEventListener('click', event => {
+        if (!preview.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        previewImage.src = link.href;
+        previewImage.alt = link.querySelector('img').alt;
+        preview.showModal();
+      });
+    }
+    preview.addEventListener('click', event => {
+      if (event.target === preview) preview.close();
+    });
   </script>
 </body>
 </html>
